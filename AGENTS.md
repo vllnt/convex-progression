@@ -26,7 +26,8 @@ src/
 ## Ownership
 
 - **Component owns:** progress row, level-from-thresholds math, streak
-  transitions.
+  transitions, and erasing a subject's rows (one scope, or every scope through
+  the `by_subject_scope_key` index).
 - **Host owns:** auth, `subjectRef` / `key`, the threshold list, period keys.
 - **Not this component:** wallet, quota, leaderboards (`@convex-dev/aggregate`).
 

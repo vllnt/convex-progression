@@ -104,14 +104,25 @@ positive integer above 500 is clamped to 500) and returns this call's count. A
 full batch schedules another pass with the same batch size. There is no
 completion token or total count. Errors: `INVALID_REF`, `INVALID_BATCH`.
 
+### `eraseSubjectAllScopes`
+
+```ts
+eraseSubjectAllScopes(ctx, subjectRef: string, batch?: number): Promise<number>
+```
+
+Same as `eraseSubject`, but deletes the subject's rows in every scope, so
+account deletion does not depend on the host knowing each scope the subject
+wrote to. Batches, scheduling and the missing write fence work the same way.
+Errors: `INVALID_REF`, `INVALID_BATCH`.
+
 ## Types
 
 ### `ProgressionComponent`
 
 Type of `components.progression`: the component's `mutations.accrue`,
-`mutations.recordActivity`, `mutations.reset`, `mutations.eraseSubject` and
-`queries.get` function references. The generated `ComponentApi` is assignable to
-it.
+`mutations.recordActivity`, `mutations.reset`, `mutations.eraseSubject`,
+`mutations.eraseSubjectAllScopes` and `queries.get` function references. The
+generated `ComponentApi` is assignable to it.
 
 ### `ProgressionOptions`
 
@@ -191,14 +202,14 @@ Generated type of the mounted component, from
 
 Validation failures throw a `ConvexError` whose `data` is `{ code, message }`:
 
-| Code                 | Thrown by                                                       |
-| -------------------- | --------------------------------------------------------------- |
-| `INVALID_REF`        | `accrue`, `recordActivity`, `reset`, `eraseSubject`             |
-| `INVALID_DELTA`      | `accrue`                                                        |
-| `INVALID_THRESHOLDS` | `accrue`, `recordActivity`, `get` (when `thresholds` is passed) |
-| `INVALID_BATCH`      | `eraseSubject`                                                  |
-| `XP_OVERFLOW`        | `accrue`                                                        |
-| `STREAK_OVERFLOW`    | `recordActivity`                                                |
+| Code                 | Thrown by                                                                    |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `INVALID_REF`        | `accrue`, `recordActivity`, `reset`, `eraseSubject`, `eraseSubjectAllScopes` |
+| `INVALID_DELTA`      | `accrue`                                                                     |
+| `INVALID_THRESHOLDS` | `accrue`, `recordActivity`, `get` (when `thresholds` is passed)              |
+| `INVALID_BATCH`      | `eraseSubject`, `eraseSubjectAllScopes`                                      |
+| `XP_OVERFLOW`        | `accrue`                                                                     |
+| `STREAK_OVERFLOW`    | `recordActivity`                                                             |
 
 Messages, causes and fixes: [Errors and fixes](../README.md#errors-and-fixes).
 There are no component logs; monitor rejected calls and scheduled-function

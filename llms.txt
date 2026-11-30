@@ -14,9 +14,9 @@ count of host `thresholds` the XP has reached; `recordActivity` records a host
 unless `level` changes; stored period equals
 `expectedPrevious`: streak + 1; otherwise the streak restarts at 1); `get`
 returns the state or `null` and recomputes `level` when `thresholds` are passed;
-`reset` deletes one row; `eraseSubject` deletes a subject's rows in one scope in
-batches (default 200, clamped to 500) and schedules the next pass when a batch
-is full. Invalid input throws `ConvexError` with `data.code` `INVALID_REF`,
+`reset` deletes one row; `eraseSubject` deletes a subject's rows in one scope,
+and `eraseSubjectAllScopes` in every scope, in batches (default 200, clamped to
+500), scheduling the next pass when a batch is full. Invalid input throws `ConvexError` with `data.code` `INVALID_REF`,
 `INVALID_DELTA`, `INVALID_THRESHOLDS`, `INVALID_BATCH`, `XP_OVERFLOW` or
 `STREAK_OVERFLOW`. Refs are 1..256 characters; `get` returns `null` for invalid
 refs instead of throwing. `accrue` is not event-idempotent, periods are opaque

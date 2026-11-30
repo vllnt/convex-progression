@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `eraseSubjectAllScopes(ctx, subjectRef, batch?)` deletes a subject's progress
+  in every scope, so account deletion no longer leaves rows behind in a scope
+  the host does not track. It uses a new `by_subject_scope_key` index; the
+  README "Erase a user's progress" example now uses it.
+
 ## [0.2.0] - 2026-11-28
 
 One behaviour change in `recordActivity` (below); everything else is

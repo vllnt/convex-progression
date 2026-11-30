@@ -37,6 +37,12 @@ export type ProgressionComponent = {
       { batch?: number; scope: string; subjectRef: string },
       number
     >;
+    eraseSubjectAllScopes: FunctionReference<
+      "mutation",
+      "internal",
+      { batch?: number; subjectRef: string },
+      number
+    >;
     recordActivity: FunctionReference<
       "mutation",
       "internal",
@@ -215,6 +221,24 @@ export class Progression {
     return ctx.runMutation(this.component.mutations.eraseSubject, {
       batch,
       scope: this.scopeOf(scope),
+      subjectRef,
+    });
+  }
+
+  /**
+   * Deletes up to `batch` of the subject's rows across every scope (default
+   * 200, clamped to 500) and returns the number of rows this call deleted. A
+   * full batch schedules another pass. Use it for account deletion when the
+   * host does not track every scope a subject wrote to. Throws `ConvexError`
+   * `INVALID_REF` or `INVALID_BATCH`.
+   */
+  eraseSubjectAllScopes(
+    ctx: RunMutationCtx,
+    subjectRef: string,
+    batch?: number,
+  ): Promise<number> {
+    return ctx.runMutation(this.component.mutations.eraseSubjectAllScopes, {
+      batch,
       subjectRef,
     });
   }
