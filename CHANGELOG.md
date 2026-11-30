@@ -4,20 +4,30 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0] - 2026-11-30
+
+One new public function, `eraseSubjectAllScopes`, so this is a minor release.
+Nothing is removed or changed for existing callers. The `convex@^1.45.0` peer
+range, the Node.js `>=20` range and the stored row shape are unchanged from
+0.2.0; no migration is needed.
 
 ### Added
 
 - `eraseSubjectAllScopes(ctx, subjectRef, batch?)` deletes a subject's progress
   in every scope, so account deletion no longer leaves rows behind in a scope
-  the host does not track. It uses a new `by_subject_scope_key` index; the
-  README "Erase a user's progress" example now uses it.
+  the host does not track. It deletes in the same batches as `eraseSubject`
+  (default 200, clamped to 500; a full batch schedules the next pass) and throws
+  `INVALID_REF` or `INVALID_BATCH`. The README "Erase a user's progress" example
+  now uses it.
+- A new `by_subject_scope_key` index on the progress table backs
+  `eraseSubjectAllScopes`. Convex builds it on deploy (one more index entry per
+  row). Rolling back to 0.2.0 drops the index and leaves the rows as they are.
 
-### Fixed
+### Changed
 
-- Privacy check: same result on macOS as on Linux (unsupported pattern forms are
-  refused instead of silently missing); scripts run on macOS bash 3.2; CI fails
-  red on an invalid private-pattern secret line.
+- Internal: the privacy check gives the same result on macOS as on Linux
+  (unsupported pattern forms are refused instead of silently missing); scripts
+  run on macOS bash 3.2; CI fails red on an invalid private-pattern secret line.
 
 ## [0.2.0] - 2026-11-28
 
