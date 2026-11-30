@@ -240,3 +240,29 @@ export const eraseSubject = mutation({
   },
   returns: v.number(),
 });
+
+export const eraseSubjectAllScopes = mutation({
+  args: {
+    batch: v.optional(v.number()),
+    subjectRef: v.string(),
+  },
+  handler: async (ctx, arguments_) => {
+    requireRef(arguments_.subjectRef, "subjectRef");
+    const batch = parseBatch(arguments_.batch);
+    const rows = await ctx.db
+      .query("progress")
+      .withIndex("by_subject_scope_key", (q) =>
+        q.eq("subjectRef", arguments_.subjectRef),
+      )
+      .take(batch);
+    await Promise.all(rows.map((row) => ctx.db.delete("progress", row._id)));
+    if (rows.length === batch) {
+      await ctx.scheduler.runAfter(0, api.mutations.eraseSubjectAllScopes, {
+        batch,
+        subjectRef: arguments_.subjectRef,
+      });
+    }
+    return rows.length;
+  },
+  returns: v.number(),
+});

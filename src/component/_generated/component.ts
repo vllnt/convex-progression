@@ -53,6 +53,13 @@ export type ComponentApi<Name extends string | undefined = string | undefined> =
         number,
         Name
       >;
+      eraseSubjectAllScopes: FunctionReference<
+        "mutation",
+        "internal",
+        { batch?: number; subjectRef: string },
+        number,
+        Name
+      >;
       recordActivity: FunctionReference<
         "mutation",
         "internal",

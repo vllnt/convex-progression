@@ -115,6 +115,59 @@ describe("progression — xp / level", () => {
   });
 });
 
+describe("progression — eraseSubjectAllScopes", () => {
+  test("erases the subject's rows in every scope and leaves other subjects", async () => {
+    const t = setup();
+    const award = { delta: 10, key: "lessons", thresholds: [] };
+    for (const scope of ["global", "tenant-a"]) {
+      await t.mutation(api.example.accrue, {
+        ...award,
+        scope,
+        subjectRef: "leaver",
+      });
+    }
+    await t.mutation(api.example.accrue, {
+      ...award,
+      scope: "tenant-a",
+      subjectRef: "stayer",
+    });
+    // "leaver-2" sorts right after "leaver" in the index; erase must keep it.
+    await t.mutation(api.example.accrue, {
+      ...award,
+      scope: "global",
+      subjectRef: "leaver-2",
+    });
+    expect(
+      await t.mutation(api.example.eraseSubjectAllScopes, {
+        subjectRef: "leaver",
+      }),
+    ).toBe(2);
+    for (const scope of ["global", "tenant-a"]) {
+      expect(
+        await t.query(api.example.get, {
+          key: "lessons",
+          scope,
+          subjectRef: "leaver",
+        }),
+      ).toBeNull();
+    }
+    expect(
+      await t.query(api.example.get, {
+        key: "lessons",
+        scope: "tenant-a",
+        subjectRef: "stayer",
+      }),
+    ).not.toBeNull();
+    expect(
+      await t.query(api.example.get, {
+        key: "lessons",
+        scope: "global",
+        subjectRef: "leaver-2",
+      }),
+    ).not.toBeNull();
+  });
+});
+
 describe("progression — streaks", () => {
   test("first activity starts a streak of 1", async () => {
     const t = setup();

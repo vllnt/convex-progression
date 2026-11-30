@@ -244,3 +244,43 @@ describe("accrue and activity stay separate", () => {
     });
   });
 });
+
+describe("eraseSubjectAllScopes", () => {
+  test("rejects a bad subjectRef or batch", async () => {
+    const t = convexTest(schema, modules);
+    for (const subjectRef of ["", long]) {
+      await expect(
+        t.mutation(api.mutations.eraseSubjectAllScopes, { subjectRef }),
+      ).rejects.toThrow("subjectRef must be 1..256 characters");
+    }
+    for (const batch of [0, 1.5, Number.NaN]) {
+      await expect(
+        t.mutation(api.mutations.eraseSubjectAllScopes, {
+          batch,
+          subjectRef: "s",
+        }),
+      ).rejects.toThrow("INVALID_BATCH");
+    }
+  });
+
+  test("a full batch schedules passes until every scope is drained", async () => {
+    vi.useFakeTimers();
+    try {
+      const t = convexTest(schema, modules);
+      for (const scope of ["a", "b", "c"]) {
+        await t.mutation(api.mutations.accrue, { ...award, scope });
+      }
+      expect(
+        await t.mutation(api.mutations.eraseSubjectAllScopes, {
+          batch: 2,
+          subjectRef: "s",
+        }),
+      ).toBe(2);
+      expect(await countRows(t)).toBe(1);
+      await t.finishAllScheduledFunctions(vi.runAllTimers);
+      expect(await countRows(t)).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

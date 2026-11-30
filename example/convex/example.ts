@@ -105,6 +105,16 @@ export const eraseSubject = mutation({
   returns: v.number(),
 });
 
+export const eraseSubjectAllScopes = mutation({
+  args: {
+    batch: v.optional(v.number()),
+    subjectRef: v.string(),
+  },
+  handler: (ctx, a) =>
+    progression.eraseSubjectAllScopes(ctx, a.subjectRef, a.batch),
+  returns: v.number(),
+});
+
 export const accrueTenant = mutation({
   args: {
     delta: v.number(),

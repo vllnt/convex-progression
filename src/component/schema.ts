@@ -17,5 +17,8 @@ export default defineSchema({
     subjectRef: v.string(),
     updatedAt: v.number(),
     xp: v.number(),
-  }).index("by_scope_subject_key", ["scope", "subjectRef", "key"]),
+  })
+    .index("by_scope_subject_key", ["scope", "subjectRef", "key"])
+    // Finds a subject's rows across scopes, for `eraseSubjectAllScopes`.
+    .index("by_subject_scope_key", ["subjectRef", "scope", "key"]),
 });
