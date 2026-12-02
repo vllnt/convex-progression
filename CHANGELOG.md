@@ -21,7 +21,13 @@ range, the Node.js `>=20` range and the stored row shape are unchanged from
   now uses it.
 - A new `by_subject_scope_key` index on the progress table backs
   `eraseSubjectAllScopes`. Convex builds it on deploy (one more index entry per
-  row). Rolling back to 0.2.0 drops the index and leaves the rows as they are.
+  row). If the progress table has 100,000 or more rows, Convex CLI 1.47 and
+  later stop `npx convex deploy` to confirm the index backfill: it asks in a
+  terminal and fails in CI unless you pass `--skip-large-indexes-check` (Convex
+  1.45 and 1.46 do not run this check and reject that flag). Rolling back to
+  0.2.0 drops the index and leaves the rows as they are; with 100,000 or more
+  rows the CLI asks to confirm the index deletion and fails in CI unless you
+  pass `--allow-deleting-large-indexes`.
 
 ### Changed
 
