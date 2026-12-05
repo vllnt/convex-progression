@@ -27,7 +27,9 @@ range, the Node.js `>=20` range and the stored row shape are unchanged from
   1.45 and 1.46 do not run this check and reject that flag). Rolling back to
   0.2.0 drops the index and leaves the rows as they are; with 100,000 or more
   rows the CLI asks to confirm the index deletion and fails in CI unless you
-  pass `--allow-deleting-large-indexes`.
+  pass `--allow-deleting-large-indexes`, which every Convex version this package
+  supports accepts (Convex 1.47 and later also take
+  `--skip-large-indexes-check`).
 
 ### Changed
 
