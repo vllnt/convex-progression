@@ -124,6 +124,7 @@ export class Progression {
    * reached. Not event-idempotent. Throws `ConvexError` `INVALID_REF`,
    * `INVALID_DELTA`, `INVALID_THRESHOLDS` or `XP_OVERFLOW`.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object waits for the next major
   accrue(
     ctx: RunMutationCtx,
     subjectRef: string,
@@ -150,6 +151,7 @@ export class Progression {
    * last write. Throws `ConvexError` `INVALID_REF`, `INVALID_THRESHOLDS` or
    * `STREAK_OVERFLOW`.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object waits for the next major
   recordActivity(
     ctx: RunMutationCtx,
     subjectRef: string,
@@ -159,7 +161,9 @@ export class Progression {
     options: { expectedPrevious?: string; scope?: string } = {},
   ): Promise<ActivityResult> {
     return ctx.runMutation(this.component.mutations.recordActivity, {
-      expectedPrevious: options.expectedPrevious,
+      ...(options.expectedPrevious === undefined
+        ? {}
+        : { expectedPrevious: options.expectedPrevious }),
       key,
       periodKey,
       scope: this.scopeOf(options.scope),
@@ -174,6 +178,7 @@ export class Progression {
    * thresholds against the stored XP; the stored row does not change. Throws
    * `ConvexError` `INVALID_THRESHOLDS`.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object waits for the next major
   get(
     ctx: RunQueryCtx,
     subjectRef: string,
@@ -185,7 +190,7 @@ export class Progression {
       key,
       scope: this.scopeOf(scope),
       subjectRef,
-      thresholds,
+      ...(thresholds === undefined ? {} : { thresholds }),
     });
   }
 
@@ -193,6 +198,7 @@ export class Progression {
    * Deletes the `(scope, subjectRef, key)` row and returns `null`, whether or
    * not the row existed. Throws `ConvexError` `INVALID_REF`.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object waits for the next major
   reset(
     ctx: RunMutationCtx,
     subjectRef: string,
@@ -212,6 +218,7 @@ export class Progression {
    * batch schedules another pass. Throws `ConvexError` `INVALID_REF` or
    * `INVALID_BATCH`.
    */
+  // eslint-disable-next-line max-params -- published positional signature; an options object waits for the next major
   eraseSubject(
     ctx: RunMutationCtx,
     subjectRef: string,
@@ -219,7 +226,7 @@ export class Progression {
     batch?: number,
   ): Promise<number> {
     return ctx.runMutation(this.component.mutations.eraseSubject, {
-      batch,
+      ...(batch === undefined ? {} : { batch }),
       scope: this.scopeOf(scope),
       subjectRef,
     });
@@ -238,7 +245,7 @@ export class Progression {
     batch?: number,
   ): Promise<number> {
     return ctx.runMutation(this.component.mutations.eraseSubjectAllScopes, {
-      batch,
+      ...(batch === undefined ? {} : { batch }),
       subjectRef,
     });
   }

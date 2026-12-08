@@ -3,6 +3,7 @@
 // `pnpm lint`); check-pack.mjs runs `checkDocumentation` on the installed
 // tarball and type-checks the returned examples against the built package.
 import assert from "node:assert/strict";
+import console from "node:console";
 import {
   existsSync,
   mkdirSync,

@@ -32,7 +32,9 @@ export const get = query({
       return null;
     }
     return {
-      lastPeriodKey: row.lastPeriodKey,
+      ...(row.lastPeriodKey === undefined
+        ? {}
+        : { lastPeriodKey: row.lastPeriodKey }),
       level:
         arguments_.thresholds === undefined
           ? row.level

@@ -181,7 +181,7 @@ describe("eraseSubject batches", () => {
     try {
       const t = convexTest(schema, modules);
       await t.run(async (ctx) => {
-        for (let index = 0; index < 1203; index += 1) {
+        for (const index of Array.from({ length: 1203 }).keys()) {
           await ctx.db.insert("progress", {
             ...base,
             key: `k${String(index)}`,

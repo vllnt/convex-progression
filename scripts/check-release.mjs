@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import console from "node:console";
 import { readFileSync } from "node:fs";
 
 /** @type {{ scripts: Record<string, string> }} */

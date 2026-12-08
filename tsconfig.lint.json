@@ -3,15 +3,12 @@
   "compilerOptions": {
     "rootDir": ".",
     "allowJs": true,
-    "checkJs": false,
-    "noEmit": true
+    "noEmit": true,
+    "types": ["node", "vite/client", "vitest/globals"],
+    // Lint-only program: nothing emits, so declaration checks do not apply.
+    "declaration": false,
+    "declarationMap": false
   },
-  "include": [
-    "src/**/*.ts",
-    "example/**/*.ts",
-    "scripts/*.mjs",
-    "*.js",
-    "*.mts"
-  ],
+  "include": ["src/**/*", "example/**/*.ts", "scripts/*.mjs", "*.js", "*.mts"],
   "exclude": ["node_modules", "dist", "coverage"]
 }
