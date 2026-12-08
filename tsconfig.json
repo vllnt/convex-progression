@@ -10,10 +10,7 @@
     "sourceMap": true,
     "outDir": "dist",
     "rootDir": "src",
-    "skipLibCheck": true,
-    // On since @vllnt/typescript 3; fails on Convex optional validators and can
-    // change emitted .d.ts, so adopt it separately.
-    "exactOptionalPropertyTypes": false
+    "skipLibCheck": true
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

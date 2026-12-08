@@ -141,7 +141,9 @@ export const accrue = mutation({
     const xp = nextXp(existing?.xp ?? 0, arguments_.delta);
     const level = levelForXp(xp, thresholds);
     const row = {
-      lastPeriodKey: existing?.lastPeriodKey,
+      ...(existing?.lastPeriodKey === undefined
+        ? {}
+        : { lastPeriodKey: existing.lastPeriodKey }),
       level,
       maxStreak: existing?.maxStreak ?? 0,
       streak: existing?.streak ?? 0,

@@ -20,7 +20,7 @@ const thresholds = [10, 30, 60];
 describe("progression — xp / level", () => {
   test("accrue crosses a threshold", async () => {
     const t = setup();
-    const first = await t.mutation(api.example.accrue, {
+    const first = await t.mutation(api.mutations.accrue, {
       delta: 10,
       key: "solo",
       subjectRef: "u1",
@@ -32,14 +32,14 @@ describe("progression — xp / level", () => {
       previousLevel: 0,
       xp: 10,
     });
-    const second = await t.mutation(api.example.accrue, {
+    const second = await t.mutation(api.mutations.accrue, {
       delta: 5,
       key: "solo",
       subjectRef: "u1",
       thresholds,
     });
     expect(second).toMatchObject({ level: 1, leveledUp: false, xp: 15 });
-    const got = await t.query(api.example.get, {
+    const got = await t.query(api.queries.get, {
       key: "solo",
       subjectRef: "u1",
     });
@@ -49,19 +49,19 @@ describe("progression — xp / level", () => {
   test("get missing is null", async () => {
     const t = setup();
     expect(
-      await t.query(api.example.get, { key: "solo", subjectRef: "no" }),
+      await t.query(api.queries.get, { key: "solo", subjectRef: "no" }),
     ).toBeNull();
   });
 
   test("get recomputes level from host thresholds", async () => {
     const t = setup();
-    await t.mutation(api.example.accrue, {
+    await t.mutation(api.mutations.accrue, {
       delta: 10,
       key: "solo",
       subjectRef: "u1",
       thresholds: [10],
     });
-    const got = await t.query(api.example.get, {
+    const got = await t.query(api.queries.get, {
       key: "solo",
       subjectRef: "u1",
       thresholds: [100],
@@ -72,45 +72,45 @@ describe("progression — xp / level", () => {
 
   test("reset deletes a row and is idempotent", async () => {
     const t = setup();
-    await t.mutation(api.example.accrue, {
+    await t.mutation(api.mutations.accrue, {
       delta: 10,
       key: "solo",
       subjectRef: "u1",
       thresholds,
     });
     expect(
-      await t.mutation(api.example.reset, { key: "solo", subjectRef: "u1" }),
+      await t.mutation(api.mutations.reset, { key: "solo", subjectRef: "u1" }),
     ).toBeNull();
     expect(
-      await t.query(api.example.get, { key: "solo", subjectRef: "u1" }),
+      await t.query(api.queries.get, { key: "solo", subjectRef: "u1" }),
     ).toBeNull();
     expect(
-      await t.mutation(api.example.reset, { key: "solo", subjectRef: "u1" }),
+      await t.mutation(api.mutations.reset, { key: "solo", subjectRef: "u1" }),
     ).toBeNull();
   });
 
   test("eraseSubject", async () => {
     const t = setup();
-    await t.mutation(api.example.accrue, {
+    await t.mutation(api.mutations.accrue, {
       delta: 1,
       key: "a",
       subjectRef: "u1",
       thresholds: [],
     });
-    await t.mutation(api.example.accrue, {
+    await t.mutation(api.mutations.accrue, {
       delta: 1,
       key: "b",
       subjectRef: "u1",
       thresholds: [],
     });
     expect(
-      await t.mutation(api.example.eraseSubject, {
+      await t.mutation(api.mutations.eraseSubject, {
         batch: 1,
         subjectRef: "u1",
       }),
     ).toBe(1);
     expect(
-      await t.mutation(api.example.eraseSubject, { subjectRef: "u1" }),
+      await t.mutation(api.mutations.eraseSubject, { subjectRef: "u1" }),
     ).toBe(1);
   });
 });
@@ -120,31 +120,31 @@ describe("progression — eraseSubjectAllScopes", () => {
     const t = setup();
     const award = { delta: 10, key: "lessons", thresholds: [] };
     for (const scope of ["global", "tenant-a"]) {
-      await t.mutation(api.example.accrue, {
+      await t.mutation(api.mutations.accrue, {
         ...award,
         scope,
         subjectRef: "leaver",
       });
     }
-    await t.mutation(api.example.accrue, {
+    await t.mutation(api.mutations.accrue, {
       ...award,
       scope: "tenant-a",
       subjectRef: "stayer",
     });
     // "leaver-2" sorts right after "leaver" in the index; erase must keep it.
-    await t.mutation(api.example.accrue, {
+    await t.mutation(api.mutations.accrue, {
       ...award,
       scope: "global",
       subjectRef: "leaver-2",
     });
     expect(
-      await t.mutation(api.example.eraseSubjectAllScopes, {
+      await t.mutation(api.mutations.eraseSubjectAllScopes, {
         subjectRef: "leaver",
       }),
     ).toBe(2);
     for (const scope of ["global", "tenant-a"]) {
       expect(
-        await t.query(api.example.get, {
+        await t.query(api.queries.get, {
           key: "lessons",
           scope,
           subjectRef: "leaver",
@@ -152,26 +152,32 @@ describe("progression — eraseSubjectAllScopes", () => {
       ).toBeNull();
     }
     expect(
-      await t.query(api.example.get, {
+      await t.query(api.queries.get, {
         key: "lessons",
         scope: "tenant-a",
         subjectRef: "stayer",
       }),
     ).not.toBeNull();
     expect(
-      await t.query(api.example.get, {
+      await t.query(api.queries.get, {
         key: "lessons",
         scope: "global",
         subjectRef: "leaver-2",
       }),
     ).not.toBeNull();
+    expect(
+      await t.mutation(api.mutations.eraseSubjectAllScopes, {
+        batch: 2,
+        subjectRef: "stayer",
+      }),
+    ).toBe(1);
   });
 });
 
 describe("progression — streaks", () => {
   test("first activity starts a streak of 1", async () => {
     const t = setup();
-    const r = await t.mutation(api.example.recordActivity, {
+    const r = await t.mutation(api.mutations.recordActivity, {
       key: "solo",
       periodKey: "2026-06-15",
       subjectRef: "u1",
@@ -182,13 +188,13 @@ describe("progression — streaks", () => {
 
   test("same period is a no-op", async () => {
     const t = setup();
-    await t.mutation(api.example.recordActivity, {
+    await t.mutation(api.mutations.recordActivity, {
       key: "solo",
       periodKey: "d1",
       subjectRef: "u1",
       thresholds: [],
     });
-    const r = await t.mutation(api.example.recordActivity, {
+    const r = await t.mutation(api.mutations.recordActivity, {
       key: "solo",
       periodKey: "d1",
       subjectRef: "u1",
@@ -200,13 +206,13 @@ describe("progression — streaks", () => {
 
   test("consecutive period increments", async () => {
     const t = setup();
-    await t.mutation(api.example.recordActivity, {
+    await t.mutation(api.mutations.recordActivity, {
       key: "solo",
       periodKey: "d1",
       subjectRef: "u1",
       thresholds: [],
     });
-    const r = await t.mutation(api.example.recordActivity, {
+    const r = await t.mutation(api.mutations.recordActivity, {
       expectedPrevious: "d1",
       key: "solo",
       periodKey: "d2",
@@ -219,13 +225,13 @@ describe("progression — streaks", () => {
 
   test("a gap resets the streak", async () => {
     const t = setup();
-    await t.mutation(api.example.recordActivity, {
+    await t.mutation(api.mutations.recordActivity, {
       key: "solo",
       periodKey: "d1",
       subjectRef: "u1",
       thresholds: [],
     });
-    const r = await t.mutation(api.example.recordActivity, {
+    const r = await t.mutation(api.mutations.recordActivity, {
       expectedPrevious: "d4",
       key: "solo",
       periodKey: "d5",
@@ -240,7 +246,7 @@ describe("progression — validation and scope", () => {
   test("rejects empty refs, non-positive delta, bad thresholds", async () => {
     const t = setup();
     await expect(
-      t.mutation(api.example.accrue, {
+      t.mutation(api.mutations.accrue, {
         delta: 1,
         key: "solo",
         subjectRef: "",
@@ -248,7 +254,7 @@ describe("progression — validation and scope", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.accrue, {
+      t.mutation(api.mutations.accrue, {
         delta: 1,
         key: "",
         subjectRef: "u1",
@@ -256,7 +262,7 @@ describe("progression — validation and scope", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.accrue, {
+      t.mutation(api.mutations.accrue, {
         delta: 0,
         key: "solo",
         subjectRef: "u1",
@@ -264,7 +270,7 @@ describe("progression — validation and scope", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.accrue, {
+      t.mutation(api.mutations.accrue, {
         delta: 1,
         key: "solo",
         subjectRef: "u1",
@@ -272,7 +278,7 @@ describe("progression — validation and scope", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.accrue, {
+      t.mutation(api.mutations.accrue, {
         delta: 1,
         key: "solo",
         subjectRef: "u1",
@@ -280,7 +286,7 @@ describe("progression — validation and scope", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.recordActivity, {
+      t.mutation(api.mutations.recordActivity, {
         key: "solo",
         periodKey: "",
         subjectRef: "u1",
@@ -288,7 +294,7 @@ describe("progression — validation and scope", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.recordActivity, {
+      t.mutation(api.mutations.recordActivity, {
         key: "solo",
         periodKey: "d",
         subjectRef: "",
@@ -296,7 +302,7 @@ describe("progression — validation and scope", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.recordActivity, {
+      t.mutation(api.mutations.recordActivity, {
         key: "",
         periodKey: "d",
         subjectRef: "u1",
@@ -304,28 +310,28 @@ describe("progression — validation and scope", () => {
       }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.reset, { key: "solo", subjectRef: "" }),
+      t.mutation(api.mutations.reset, { key: "solo", subjectRef: "" }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.reset, { key: "", subjectRef: "u1" }),
+      t.mutation(api.mutations.reset, { key: "", subjectRef: "u1" }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.eraseSubject, { subjectRef: "" }),
+      t.mutation(api.mutations.eraseSubject, { subjectRef: "" }),
     ).rejects.toThrow();
     await expect(
-      t.mutation(api.example.eraseSubject, { batch: 0, subjectRef: "u1" }),
+      t.mutation(api.mutations.eraseSubject, { batch: 0, subjectRef: "u1" }),
     ).rejects.toThrow("INVALID_BATCH");
     await expect(
-      t.mutation(api.example.eraseSubject, { batch: 1.5, subjectRef: "u1" }),
+      t.mutation(api.mutations.eraseSubject, { batch: 1.5, subjectRef: "u1" }),
     ).rejects.toThrow("INVALID_BATCH");
     expect(
-      await t.mutation(api.example.eraseSubject, {
+      await t.mutation(api.mutations.eraseSubject, {
         batch: 10_000,
         subjectRef: "nobody",
       }),
     ).toBe(0);
     await expect(
-      t.mutation(api.example.recordActivity, {
+      t.mutation(api.mutations.recordActivity, {
         key: "solo",
         periodKey: "d",
         subjectRef: "u1",
@@ -336,17 +342,17 @@ describe("progression — validation and scope", () => {
 
   test("tenant scope is isolated", async () => {
     const t = setup();
-    await t.mutation(api.example.accrueTenant, {
+    await t.mutation(api.mutations.accrueTenant, {
       delta: 10,
       key: "solo",
       subjectRef: "u1",
       thresholds,
     });
     expect(
-      await t.query(api.example.get, { key: "solo", subjectRef: "u1" }),
+      await t.query(api.queries.get, { key: "solo", subjectRef: "u1" }),
     ).toBeNull();
     expect(
-      await t.query(api.example.get, {
+      await t.query(api.queries.get, {
         key: "solo",
         scope: "tenant",
         subjectRef: "u1",
@@ -358,14 +364,18 @@ describe("progression — validation and scope", () => {
     const t = setup();
     register(t, "secondary");
     const ref = { key: "solo", subjectRef: "u1" };
-    expect(await t.mutation(api.example.accrueSecondary, ref)).toMatchObject({
+    expect(await t.mutation(api.mutations.accrueSecondary, ref)).toMatchObject({
       xp: 7,
     });
-    expect(await t.query(api.example.get, ref)).toBeNull();
-    await t.mutation(api.example.accrue, { ...ref, delta: 1, thresholds: [] });
-    await t.mutation(api.example.eraseSubject, { subjectRef: "u1" });
-    expect(await t.query(api.example.get, ref)).toBeNull();
-    expect(await t.query(api.example.getSecondary, ref)).toMatchObject({
+    expect(await t.query(api.queries.get, ref)).toBeNull();
+    await t.mutation(api.mutations.accrue, {
+      ...ref,
+      delta: 1,
+      thresholds: [],
+    });
+    await t.mutation(api.mutations.eraseSubject, { subjectRef: "u1" });
+    expect(await t.query(api.queries.get, ref)).toBeNull();
+    expect(await t.query(api.queries.getSecondary, ref)).toMatchObject({
       xp: 7,
     });
   });

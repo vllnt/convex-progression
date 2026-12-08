@@ -42,3 +42,12 @@ src/
   package, by `node scripts/check-pack.mjs`, which also type-checks the README
   and `docs/API.md` examples (`ts` blocks that start with `// <path>.ts`)
   against the built package.
+
+## Foundation
+
+This package follows @vllnt/typescript and @vllnt/eslint-config strictly. Never
+turn off a tsconfig flag, add a local rule override or ignore, or use an inline
+eslint config to get green. A disable comment is for one line, names the rule
+and gives a reason (`// eslint-disable-next-line <rule> -- <why>`). If a rule is
+wrong, fix it in @vllnt/eslint-config. `pnpm lint` and `pnpm typecheck` pass
+with zero warnings.

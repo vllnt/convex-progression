@@ -56,7 +56,7 @@ to `./` paths are files inside the installed package.
 
 ## Examples
 
-- [Example component wrapper](https://github.com/vllnt/convex-progression/blob/main/example/convex/example.ts): Host-app wrapper functions
+- [Example component wrapper](https://github.com/vllnt/convex-progression/blob/main/example/convex/mutations.ts): Host-app wrapper functions
 - [Example tests](https://github.com/vllnt/convex-progression/blob/main/example/convex/example.test.ts): Simulated usage coverage with `convex-test` (not a real backend)
 
 ## Optional

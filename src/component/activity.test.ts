@@ -51,7 +51,11 @@ async function historyWithXpAndPastBestStreak(t: Test): Promise<void> {
     ["d9", "d8"],
   ] as const) {
     vi.advanceTimersByTime(1000);
-    await record(t, { expectedPrevious, periodKey, thresholds: [5] });
+    await record(t, {
+      ...(expectedPrevious === undefined ? {} : { expectedPrevious }),
+      periodKey,
+      thresholds: [5],
+    });
   }
 }
 
